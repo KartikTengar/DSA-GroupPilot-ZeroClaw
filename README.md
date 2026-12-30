@@ -40,7 +40,7 @@ The root `render.yaml` defines one Render **Free** web service in Singapore. The
 
 ## Verification status
 
-- Configuration and six skill files are tracked directly in this repository.
-- ZeroClaw release checksum is pinned in the Dockerfile.
-- First Render build failed because the initial source-bundle transport did not match the checked ZIP checksum; that transport has been removed from the corrected branch.
-- Corrected Docker image build, live Render deploy, RAM benchmark, Telegram end-to-end test, and restart-recovery test remain unverified.
+- Tracked configuration, entrypoint, and six skill files are present in the pilot branch.
+- The initial Docker image build completed, but the container exited because the NVIDIA API key was not configured. This is the fail-closed startup guard.
+- A second build is running against the cleaned-up, direct-file layout.
+- Successful live startup, RAM benchmark, Telegram end-to-end test, and restart-recovery test remain unverified.
