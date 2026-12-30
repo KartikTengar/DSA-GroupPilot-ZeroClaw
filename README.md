@@ -11,24 +11,9 @@ This is a **public, non-production pilot repository** for evaluating ZeroClaw as
 - A locked, read-only risk profile with all agent tools denied.
 - Group mention-only handling and per-user sessions, with administrator and group IDs retained as placeholders.
 
-The source bundle is stored as base64 text segments (`source-bundle.zip.b64.01` through `.10`) because the GitHub upload path used for this pilot accepts text blobs. The Dockerfile reconstructs the archive and verifies its SHA-256 before extracting it.
-
-To reconstruct the original ZIP locally:
-
-```sh
-cat source-bundle.zip.b64.* | base64 -d > dsa-grouppilot-zeroclaw-render-free.zip
-sha256sum dsa-grouppilot-zeroclaw-render-free.zip
-```
-
-Expected SHA-256:
-
-```
-1255604a00c2c90e85abb260af9474d6c12577058b6fb8c88fbc5dc16aa8e0b2
-```
-
 ## Security — important for this public repository
 
-Do not commit API keys, Telegram bot tokens, database URLs, real Telegram user/group IDs, student data, chat history, or runtime state. The config contains explicit replacement placeholders for the Telegram administrator and authorized group. Configure real IDs only in a private deployment-specific copy; never make them part of this public repository.
+Do not commit API keys, Telegram bot tokens, database URLs, real Telegram user/group IDs, student data, chat history, or runtime state. The tracked configuration contains replacement placeholders for the Telegram administrator and authorized group. Configure real IDs only in a private deployment-specific copy; never make them part of this public repository.
 
 Set secrets directly in Render's Environment page, not in Git:
 
@@ -42,20 +27,20 @@ Never reuse the existing production Telegram bot token.
 
 ## Known limitations
 
-1. **Render Free has no persistent disk.** Local session history and memory files can be lost on spin-down, restart, or redeploy. This is not a production data store.
+1. **Render Free has no persistent disk.** Local session history and memory files can be lost when Render restarts, spins down, or replaces the instance. This is not a production data store.
 2. Hermes `state.db` conversation history is not imported automatically.
 3. The Hermes-specific DSA learning-tools MCP bridge is intentionally not migrated: its trusted per-turn session identity mechanism has no verified equivalent in this pilot.
 4. Agent tool execution is disabled by the locked risk profile. Do not loosen it until a separate threat-model and authorization review is complete.
 5. The Telegram channel is disabled by default. Do not enable it until the admin/group placeholders are set in a private deployment copy and a new test bot has been configured.
-6. The optional Cloudflare keepalive source under `cloudflare-keepalive/` is a separate experiment. Do not deploy it to the existing production Worker.
+6. The optional Cloudflare keepalive source is not deployed. Do not deploy it to the existing production Worker.
 
 ## Deployment
 
-The root `render.yaml` defines one Render **Free** web service in Singapore. The Docker build is self-contained and builds the pinned ZeroClaw release. Automatic deploys are disabled. A Render Blueprint preview should be reviewed before any resources are created.
+The root `render.yaml` defines one Render **Free** web service in Singapore. The Docker build fetches the official pinned ZeroClaw release, verifies its SHA-256, and copies the tracked config and six skills into the image. Automatic deploys are disabled; start deployments manually after reviewing changes.
 
 ## Verification status
 
-- Public-safe source bundle: SHA-256 verified.
-- Segment lengths and hashes: verified before upload.
-- Source-level checks: performed when the package was generated.
-- Docker image build, Render deploy, Telegram end-to-end test, memory persistence test, and RAM benchmark: **not yet run**.
+- Configuration and six skill files are tracked directly in this repository.
+- ZeroClaw release checksum is pinned in the Dockerfile.
+- First Render build failed because the initial source-bundle transport did not match the checked ZIP checksum; that transport has been removed from the corrected branch.
+- Corrected Docker image build, live Render deploy, RAM benchmark, Telegram end-to-end test, and restart-recovery test remain unverified.

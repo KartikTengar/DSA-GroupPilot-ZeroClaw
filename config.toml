@@ -1,0 +1,44 @@
+schema_version = 4
+
+[providers.models.custom.nvidia]
+uri = "https://integrate.api.nvidia.com/v1"
+model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+# api_key is injected only through Render's secret environment variable:
+# ZEROCLAW_providers__models__custom__nvidia__api_key
+
+[agents.primary]
+enabled = true
+model_provider = "custom.nvidia"
+risk_profile = "locked"
+channels = ["telegram.pilot"]
+
+[agents.primary.workspace]
+path = "/zeroclaw-data/.zeroclaw/agents/primary/workspace"
+
+[risk_profiles.locked]
+level = "readonly"
+deny_all_tools = true
+
+[channels.telegram.pilot]
+enabled = false
+mention_only = true
+trusted_groups = ["REPLACE_WITH_AUTHORIZED_GROUP_CHAT_ID"]
+per_user_session = true
+rich_messages = true
+# bot_token is injected through Render's secret environment variable:
+# ZEROCLAW_channels__telegram__pilot__bot_token
+
+[peer_groups.dsa_group_admin]
+channel = "telegram.pilot"
+external_peers = ["REPLACE_WITH_ADMIN_TELEGRAM_USER_ID"]
+
+[skills]
+allow_scripts = false
+open_skills_enabled = false
+prompt_injection_mode = "full"
+
+[gateway]
+host = "0.0.0.0"
+port = 10000
+allow_public_bind = true
+require_pairing = true
