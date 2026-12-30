@@ -1,0 +1,18 @@
+# Non-production ZeroClaw pilot. Telegram remains disabled until a separate test bot is configured.
+services:
+  - type: web
+    name: dsa-grouppilot-zeroclaw-pilot
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: off
+    healthCheckPath: /health
+    envVars:
+      - key: ZEROCLAW_providers__models__custom__nvidia__api_key
+        sync: false
+      - key: ZEROCLAW_channels__telegram__pilot__bot_token
+        sync: false
+      - key: ZEROCLAW_channels__telegram__pilot__enabled
+        value: "false"
